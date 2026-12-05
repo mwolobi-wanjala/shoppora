@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shop quality products at Shoppora.">
+    <title>Shop All Products | SHOPPORA</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+    <div class="announcement">
+        Welcome to Shoppora. Shop smarter. Live better.
+    </div>
+
+    <header class="header">
+
+        <div class="logo">
+            <a href="index.html">SHOPPORA<span>.</span></a>
+        </div>
+
+        <nav class="navigation">
+            <a href="index.html">Home</a>
+            <a href="shop.html" class="active">Shop</a>
+            <a href="index.html#categories">Categories</a>
+        </nav>
+
+        <div class="header-actions">
+            <a href="login.html">Account</a>
+            <a href="cart.html">
+                Cart <span id="cart-count">0</span>
+            </a>
+        </div>
+
+    </header>
+
+    <main>
+
+        <section class="shop-banner">
+            <span class="eyebrow">SHOPPORA COLLECTION</span>
+            <h1>Discover Our Products</h1>
+            <p>Find quality products for your everyday needs.</p>
+        </section>
+
+        <section class="section">
+
+            <div class="shop-toolbar">
+
+                <div class="shop-search">
+                    <input
+                        type="search"
+                        id="search-input"
+                        placeholder="Search products..."
+                    >
+
+                    <button type="button" id="search-button">
+                        Search
+                    </button>
+                </div>
+
+                <div class="shop-filters">
+
+                    <select id="category-filter">
+                        <option value="all">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Fashion">Fashion</option>
+                        <option value="Home">Home</option>
+                        <option value="Beauty">Beauty</option>
+                    </select>
+
+                    <select id="sort-filter">
+                        <option value="default">Default Sorting</option>
+                        <option value="low-high">Price: Low to High</option>
+                        <option value="high-low">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="shop-results">
+                <p id="results-count"></p>
+            </div>
+
+            <div id="shop-products" class="product-grid">
+                <p>Loading products...</p>
+            </div>
+
+            <div id="no-products" class="empty-message" hidden>
+                <h2>No Products Found</h2>
+                <p>Try another search or category.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const productsContainer = document.getElementById("shop-products");
+            const searchInput = document.getElementById("search-input");
+            const searchButton = document.getElementById("search-button");
+            const categoryFilter = document.getElementById("category-filter");
+            const sortFilter = document.getElementById("sort-filter");
+            const resultsCount = document.getElementById("results-count");
+            const noProducts = document.getElementById("no-products");
+
+            const params = new URLSearchParams(window.location.search);
+            const initialCategory = params.get("category");
+
+            const categoryMap = {
+                electronics: "Electronics",
+                fashion: "Fashion",
+                home: "Home",
+                beauty: "Beauty"
+            };
+
+            if (initialCategory && categoryMap[initialCategory.toLowerCase()]) {
+                categoryFilter.value = categoryMap[initialCategory.toLowerCase()];
+            }
+
+            function displayProducts() {
+
+                let filteredProducts = [...products];
+
+                const searchTerm = searchInput.value.trim().toLowerCase();
+                const selectedCategory = categoryFilter.value;
+                const sorting = sortFilter.value;
+
+                if (searchTerm) {
+                    filteredProducts = filteredProducts.filter(product =>
+                        product.name.toLowerCase().includes(searchTerm) ||
+                        product.category.toLowerCase().includes(searchTerm)
+                    );
+                }
+
+                if (selectedCategory !== "all") {
+                    filteredProducts = filteredProducts.filter(product =>
+                        product.category.toLowerCase() === selectedCategory.toLowerCase()
+                    );
+                }
+
+                if (sorting === "low-high") {
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                }
+
+                if (sorting === "high-low") {
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                }
+
+                if (sorting === "name") {
+                    filteredProducts.sort((a, b) =>
+                        a.name.localeCompare(b.name)
+                    );
+                }
+
+                resultsCount.textContent =
+                    filteredProducts.length + " products found";
+
+                noProducts.hidden = filteredProducts.length !== 0;
+
+                if (filteredProducts.length === 0) {
+                    productsContainer.innerHTML = "";
+                    return;
+                }
+
+                productsContainer.innerHTML = filteredProducts.map(product => `
+                    <div class="product-card">
+
+                        <a href="product.html?id=${product.id}">
+                            <img
+                                src="${product.image}"
+                                alt="${product.name}"
+                                loading="lazy"
+                            >
+                        </a>
+
+                        <h3>${product.name}</h3>
+
+                        <p>${formatPrice(product.price)}</p>
+
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            onclick="addToCart(${product.id})"
+                        >
+                            Add to Cart
+                        </button>
+
+                    </div>
+                `).join("");
+            }
+
+            searchInput.addEventListener("input", displayProducts);
+            searchButton.addEventListener("click", displayProducts);
+            categoryFilter.addEventListener("change", displayProducts);
+            sortFilter.addEventListener("change", displayProducts);
+
+            displayProducts();
+
+            updateCartCount();
+
+        });
+    </script>
+
+    <style>
+        .shop-banner {
+            text-align: center;
+            padding: 65px 20px;
+            background: #f8f5f1;
+        }
+
+        .shop-banner h1 {
+            font-size: 38px;
+            margin: 12px 0;
+        }
+
+        .shop-banner p {
+            color: #777;
+        }
+
+        .shop-toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .shop-search {
+            display: flex;
+            flex: 1;
+            min-width: 250px;
+            gap: 8px;
+        }
+
+        .shop-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .shop-search button {
+            padding: 12px 18px;
+            background: #f07835;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .shop-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .shop-filters select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .shop-results {
+            margin-bottom: 20px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .shop-banner h1 {
+                font-size: 28px;
+            }
+
+            .shop-filters {
+                width: 100%;
+            }
+
+            .shop-filters select {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+    </style>
+
+<footer class="site-footer">
+    <div class="footer-container">
+
+        <div class="footer-brand">
+            <a href="index.html" class="footer-logo">SHOPPORA<span>.</span></a>
+            <p>
+                Your trusted online shopping destination.
+                Discover quality products, enjoy convenience
+                and shop with confidence.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Quick Links</h3>
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="cart.html">My Cart</a>
+            <a href="login.html">My Account</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Customer Service</h3>
+            <a href="shop.html">Browse Products</a>
+            <a href="checkout.html">Checkout</a>
+            <a href="register.html">Create Account</a>
+            <a href="login.html">Sign In</a>
+        </div>
+
+        <div class="footer-contact">
+            <h3>Contact</h3>
+            <p>Email: support@shoppora.com</p>
+            <p>Location: Kenya</p>
+            <p>Online Shopping Made Easy.</p>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>
+            &copy; <span id="footer-year"></span> SHOPPORA.
+            All Rights Reserved.
+        </p>
+
+        <p class="developer-credit">
+            Designed & Developed by
+            <strong>DONALDSON AKEET</strong>
+        </p>
+    </div>
+</footer>
+
+<script>
+    document.getElementById("footer-year").textContent =
+        new Date().getFullYear();
+</script>
+
+
+
+</body>
+</html>

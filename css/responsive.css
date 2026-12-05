@@ -1,0 +1,231 @@
+
+/* =====================================
+   SHOPPORA RESPONSIVE DESIGN
+===================================== */
+
+/* TABLETS */
+@media screen and (max-width: 1024px) {
+
+    .hero {
+        padding: 45px 4%;
+    }
+
+    .section {
+        padding: 50px 4%;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cart-layout,
+    .checkout-layout {
+        grid-template-columns: 1.4fr 1fr;
+    }
+
+}
+
+/* MOBILE AND SMALL TABLETS */
+@media screen and (max-width: 768px) {
+
+    .header {
+        position: relative;
+        padding: 15px 4%;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .navigation {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 20px 0;
+    }
+
+    .navigation.show {
+        display: flex;
+    }
+
+    .header {
+        flex-wrap: wrap;
+    }
+
+    .navigation {
+        order: 4;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .hero-content p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-buttons {
+        justify-content: center;
+    }
+
+    .hero-image img {
+        height: 300px;
+    }
+
+    .benefits {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cart-layout,
+    .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-summary,
+    .checkout-summary {
+        position: static;
+    }
+
+    .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+/* SMALL PHONES */
+@media screen and (max-width: 480px) {
+
+    .announcement {
+        font-size: 11px;
+        padding: 9px 5px;
+    }
+
+    .logo a {
+        font-size: 21px;
+    }
+
+    .header {
+        gap: 10px;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .header-actions a {
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 35px 5%;
+    }
+
+    .hero-content h1 {
+        font-size: 34px;
+    }
+
+    .hero-image img {
+        height: 230px;
+    }
+
+    .section {
+        padding: 35px 4%;
+    }
+
+    .section-heading h1,
+    .section-heading h2 {
+        font-size: 24px;
+    }
+
+    .category-grid {
+        gap: 10px;
+    }
+
+    .category-card img {
+        height: 145px;
+    }
+
+    .product-grid {
+        gap: 10px;
+    }
+
+    .product-card img {
+        height: 140px;
+    }
+
+    .product-card h3 {
+        font-size: 12px;
+    }
+
+    .product-card button {
+        font-size: 11px;
+        padding: 9px;
+    }
+
+    .benefits {
+        gap: 10px;
+        padding: 25px 4%;
+    }
+
+    .benefit h3 {
+        font-size: 13px;
+    }
+
+    .benefit p {
+        font-size: 11px;
+    }
+
+    .auth-container {
+        padding: 25px 16px;
+    }
+
+    .cart-container,
+    .cart-summary,
+    .checkout-form-container,
+    .checkout-summary {
+        padding: 16px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .promo h2 {
+        font-size: 26px;
+    }
+
+}
+
+/* VERY SMALL PHONES */
+@media screen and (max-width: 350px) {
+
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header-actions a {
+        font-size: 11px;
+    }
+
+    .hero-content h1 {
+        font-size: 29px;
+    }
+
+}

@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete your Shoppora order.">
+    <title>Checkout | SHOPPORA</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+    <div class="announcement">
+        Welcome to Shoppora. Shop smarter. Live better.
+    </div>
+
+    <header class="header">
+
+        <div class="logo">
+            <a href="index.html">SHOPPORA<span>.</span></a>
+        </div>
+
+        <nav class="navigation">
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="index.html#categories">Categories</a>
+        </nav>
+
+        <div class="header-actions">
+            <a href="login.html">Account</a>
+            <a href="cart.html" class="cart-link">
+                Cart <span id="cart-count">0</span>
+            </a>
+        </div>
+
+    </header>
+
+    <main class="section">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ALMOST THERE</span>
+                <h1>Checkout</h1>
+                <p>Enter your delivery details to complete your order.</p>
+            </div>
+        </div>
+
+        <div class="checkout-layout">
+
+            <section class="checkout-form-container">
+
+                <form id="checkout-form">
+
+                    <h2>Delivery Information</h2>
+
+                    <div class="form-group">
+                        <label for="full-name">Full Name</label>
+                        <input
+                            type="text"
+                            id="full-name"
+                            name="fullName"
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="example@email.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="07XXXXXXXX"
+                            required
+                            pattern="[0-9+ ]{9,15}"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="county">County</label>
+                        <input
+                            type="text"
+                            id="county"
+                            name="county"
+                            placeholder="Enter your county"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="town">Town / City</label>
+                        <input
+                            type="text"
+                            id="town"
+                            name="town"
+                            placeholder="Enter your town or city"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Delivery Address</label>
+                        <textarea
+                            id="address"
+                            name="address"
+                            rows="4"
+                            placeholder="Enter your estate, street, building or delivery instructions"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <h2>Payment Method</h2>
+
+                    <div class="payment-options">
+
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="payment"
+                                value="Cash on Delivery"
+                                required
+                            >
+                            <span>
+                                <strong>Cash on Delivery</strong>
+                                <small>Pay when your order arrives.</small>
+                            </span>
+                        </label>
+
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="payment"
+                                value="M-Pesa"
+                            >
+                            <span>
+                                <strong>M-Pesa</strong>
+                                <small>M-Pesa payment integration required.</small>
+                            </span>
+                        </label>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary place-order-btn"
+                        id="place-order-btn"
+                    >
+                        Place Order
+                    </button>
+
+                </form>
+
+            </section>
+
+            <aside class="checkout-summary">
+
+                <h2>Your Order</h2>
+
+                <div id="checkout-items">
+                    <p>Loading your order...</p>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong id="checkout-subtotal">KSh 0</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery</span>
+                    <strong id="checkout-delivery">To be confirmed</strong>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row total-row">
+                    <span>Total</span>
+                    <strong id="checkout-total">KSh 0</strong>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const checkoutItems = document.getElementById("checkout-items");
+            const subtotalElement = document.getElementById("checkout-subtotal");
+            const totalElement = document.getElementById("checkout-total");
+            const form = document.getElementById("checkout-form");
+
+            const cart = getCart();
+
+            function displayCheckoutItems() {
+
+                if (cart.length === 0) {
+                    checkoutItems.innerHTML = `
+                        <div class="empty-message">
+                            <h3>Your cart is empty</h3>
+                            <a href="shop.html" class="btn btn-primary">
+                                Continue Shopping
+                            </a>
+                        </div>
+                    `;
+
+                    subtotalElement.textContent = formatPrice(0);
+                    totalElement.textContent = formatPrice(0);
+
+                    form.querySelector("button[type='submit']").disabled = true;
+                    return;
+                }
+
+                checkoutItems.innerHTML = cart.map(item => `
+                    <div class="checkout-item">
+                        <div class="checkout-item-info">
+                            <strong>${item.name}</strong>
+                            <small>Quantity: ${item.quantity}</small>
+                        </div>
+
+                        <strong>
+                            ${formatPrice(item.price * item.quantity)}
+                        </strong>
+                    </div>
+                `).join("");
+
+                const subtotal = calculateCartTotal();
+
+                subtotalElement.textContent = formatPrice(subtotal);
+                totalElement.textContent = formatPrice(subtotal);
+            }
+
+            displayCheckoutItems();
+
+            form.addEventListener("submit", function (event) {
+
+                event.preventDefault();
+
+                const currentCart = getCart();
+
+                if (currentCart.length === 0) {
+                    alert("Your shopping cart is empty.");
+                    window.location.href = "shop.html";
+                    return;
+                }
+
+                const formData = new FormData(form);
+
+                const order = {
+                    orderNumber: "SHOP-" + Date.now(),
+                    customer: {
+                        fullName: formData.get("fullName"),
+                        email: formData.get("email"),
+                        phone: formData.get("phone"),
+                        county: formData.get("county"),
+                        town: formData.get("town"),
+                        address: formData.get("address")
+                    },
+                    paymentMethod: formData.get("payment"),
+                    items: currentCart,
+                    total: calculateCartTotal(),
+                    status: "Pending",
+                    date: new Date().toISOString()
+                };
+
+                const existingOrders = JSON.parse(
+                    localStorage.getItem("shoppora_orders") || "[]"
+                );
+
+                existingOrders.push(order);
+
+                localStorage.setItem(
+                    "shoppora_orders",
+                    JSON.stringify(existingOrders)
+                );
+
+                saveCart([]);
+
+                alert(
+                    "Order placed successfully!\nYour order number is: " +
+                    order.orderNumber
+                );
+
+                window.location.href = "order-success.html";
+            });
+
+        });
+    </script>
+    
+<footer class="site-footer">
+    <div class="footer-container">
+
+        <div class="footer-brand">
+            <a href="index.html" class="footer-logo">SHOPPORA<span>.</span></a>
+            <p>
+                Your trusted online shopping destination.
+                Discover quality products, enjoy convenience
+                and shop with confidence.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Quick Links</h3>
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="cart.html">My Cart</a>
+            <a href="login.html">My Account</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Customer Service</h3>
+            <a href="shop.html">Browse Products</a>
+            <a href="checkout.html">Checkout</a>
+            <a href="register.html">Create Account</a>
+            <a href="login.html">Sign In</a>
+        </div>
+
+        <div class="footer-contact">
+            <h3>Contact</h3>
+            <p>Email: support@shoppora.com</p>
+            <p>Location: Kenya</p>
+            <p>Online Shopping Made Easy.</p>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>
+            &copy; <span id="footer-year"></span> SHOPPORA.
+            All Rights Reserved.
+        </p>
+
+        <p class="developer-credit">
+            Designed & Developed by
+            <strong>DONALDSON AKEET</strong>
+        </p>
+    </div>
+</footer>
+
+<script>
+    document.getElementById("footer-year").textContent =
+        new Date().getFullYear();
+</script>
+
+
+
+
+</body>
+</html>
